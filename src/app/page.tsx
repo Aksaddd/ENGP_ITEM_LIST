@@ -29,8 +29,8 @@ export default async function HomePage() {
   return (
     <div className="overflow-hidden">
       {/* ===== Hero Section ===== */}
-      <section className={`relative min-h-[92vh] flex items-center overflow-hidden ${!heroVideoUrl ? "bg-hero" : ""}`}>
-        {/* Video Background (admin-configurable) */}
+      <section className="relative min-h-[92vh] flex items-center overflow-hidden bg-hero">
+        {/* Video Background (admin-configurable, falls back to the built-in video) */}
         <HeroVideo videoUrl={heroVideoUrl} />
 
         <div className="max-w-7xl mx-auto px-6 lg:px-8 py-20 relative z-10">

@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 import { FileUpload } from "@/components/file-upload";
 
+// Videos uploaded through this page live on Vercel Blob (or /uploads/ locally).
+const isUploadedVideo = (url: string) =>
+  url.startsWith("/uploads/") || /\.blob\.vercel-storage\.com\//.test(url);
+
 export default function AdminSettingsPage() {
   const [heroVideo, setHeroVideo] = useState("");
   const [saved, setSaved] = useState(false);
@@ -18,7 +22,7 @@ export default function AdminSettingsPage() {
         const video = data.heroVideo || "";
         setHeroVideo(video);
         // If existing URL is external, default to URL mode
-        if (video && !video.startsWith("/uploads/")) {
+        if (video && !isUploadedVideo(video)) {
           setInputMode("url");
         }
         setLoading(false);
@@ -98,7 +102,7 @@ export default function AdminSettingsPage() {
           </h2>
           <p className="text-sm text-[#78716C] mb-4">
             Upload a video or paste a URL. This video plays behind the hero text
-            on the homepage. Leave empty to use the default gradient background.
+            on the homepage. Leave empty to use the built-in default video.
           </p>
 
           {/* Upload / URL toggle */}
@@ -130,7 +134,7 @@ export default function AdminSettingsPage() {
           {inputMode === "upload" ? (
             <FileUpload
               accept="video"
-              currentUrl={heroVideo && heroVideo.startsWith("/uploads/") ? heroVideo : null}
+              currentUrl={heroVideo && isUploadedVideo(heroVideo) ? heroVideo : null}
               onUpload={(url) => setHeroVideo(url)}
               onRemove={() => setHeroVideo("")}
             />
