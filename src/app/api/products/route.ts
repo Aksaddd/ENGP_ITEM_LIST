@@ -1,13 +1,16 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { withoutPrice } from "@/lib/hide-prices";
 
 export async function GET() {
+  const session = await auth();
   const products = await prisma.product.findMany({
     where: { status: "active" },
     orderBy: { createdAt: "desc" },
   });
-  return NextResponse.json(products);
+  const isAdmin = session?.user?.role === "admin";
+  return NextResponse.json(isAdmin ? products : products.map(withoutPrice));
 }
 
 export async function POST(request: Request) {

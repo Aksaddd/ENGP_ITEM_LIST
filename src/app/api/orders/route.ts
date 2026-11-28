@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { orderWithoutPrices } from "@/lib/hide-prices";
 
 export async function GET() {
   const session = await auth();
@@ -21,7 +22,8 @@ export async function GET() {
     orderBy: { createdAt: "desc" },
   });
 
-  return NextResponse.json(orders);
+  const isAdmin = session.user.role === "admin";
+  return NextResponse.json(isAdmin ? orders : orders.map(orderWithoutPrices));
 }
 
 export async function POST(request: Request) {
@@ -68,15 +70,12 @@ export async function POST(request: Request) {
     const orderCount = await prisma.order.count();
     const orderNumber = `ORD-${String(orderCount + 1).padStart(5, "0")}`;
 
-    // Calculate total
+    // Calculate total from current database prices (never from the client)
+    const priceOf = (productId: string) =>
+      products.find((p) => p.id === productId)?.price ?? 0;
     const totalAmount = items.reduce(
-      (
-        sum: number,
-        item: { productId: string; quantity: number; priceAtTime: number }
-      ) => {
-        const product = products.find((p) => p.id === item.productId);
-        return sum + (product?.price || item.priceAtTime) * item.quantity;
-      },
+      (sum: number, item: { productId: string; quantity: number }) =>
+        sum + priceOf(item.productId) * item.quantity,
       0
     );
 
@@ -89,18 +88,11 @@ export async function POST(request: Request) {
         notes: notes || null,
         items: {
           create: items.map(
-            (item: {
-              productId: string;
-              quantity: number;
-              priceAtTime: number;
-            }) => {
-              const product = products.find((p) => p.id === item.productId);
-              return {
-                productId: item.productId,
-                quantity: item.quantity,
-                priceAtTime: product?.price || item.priceAtTime,
-              };
-            }
+            (item: { productId: string; quantity: number }) => ({
+              productId: item.productId,
+              quantity: item.quantity,
+              priceAtTime: priceOf(item.productId),
+            })
           ),
         },
         auditLogs: {

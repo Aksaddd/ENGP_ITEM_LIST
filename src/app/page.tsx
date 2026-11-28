@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { HeroVideo } from "@/components/hero-video";
+import { CONTACT, mailHref, mapsHref, telHref } from "@/lib/contact-info";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,34 @@ export default async function HomePage() {
   } catch {
     // SiteSettings table may not exist yet — gracefully fall back
   }
+
+  // About Us + contact details (editable in Admin → Pages, with defaults)
+  let about: Record<string, string> = {};
+  let contactContent: Record<string, string> = {};
+  try {
+    const pages = await prisma.pageContent.findMany({
+      where: { id: { in: ["about", "contact"] } },
+    });
+    for (const page of pages) {
+      const parsed = JSON.parse(page.content);
+      if (page.id === "about") about = parsed;
+      else contactContent = parsed;
+    }
+  } catch {
+    // PageContent table missing or bad JSON — use defaults
+  }
+  const aboutHeadline = about.headline || "Premium Produce, Trusted Partners";
+  const aboutIntro =
+    about.subtitle ||
+    "ENGP is a wholesale fruit distribution company dedicated to connecting businesses with the highest quality produce, sourced responsibly and delivered fresh.";
+  const aboutStory =
+    about.storyP2 ||
+    "We serve restaurants, grocers, juice bars, and hospitality businesses with a curated selection of the finest fruit, with batch tracking, quality grading, and real-time availability on every product.";
+  const contact = {
+    address: contactContent.address || CONTACT.address,
+    phone: contactContent.phone || CONTACT.phone,
+    email: contactContent.email || CONTACT.email,
+  };
 
   return (
     <div className="overflow-hidden">
@@ -117,7 +146,7 @@ export default async function HomePage() {
               Browse Inventory
             </h3>
             <p className="text-[#78716C] text-sm leading-relaxed max-w-xs mx-auto">
-              View our current stock with batch info, grades, and pricing.
+              View our current stock with batch info, grades, and availability.
               Our inventory updates as availability changes.
             </p>
           </div>
@@ -211,14 +240,9 @@ export default async function HomePage() {
                     <span>Grade {product.batchGrade}</span>
                   </div>
                   <div className="flex items-center justify-between mt-4 pt-4 border-t border-[#F5F5F4]">
-                    <div>
-                      <span className="text-2xl font-bold text-[#1A1A1A] tracking-tight">
-                        ${product.price.toFixed(2)}
-                      </span>
-                      <span className="text-sm text-[#A8A29E] ml-1">
-                        {product.unit}
-                      </span>
-                    </div>
+                    <span className="text-sm text-[#78716C]">
+                      Sold {product.unit}
+                    </span>
                     <Link href="/catalog" className="btn-primary text-xs !px-4 !py-2">
                       View
                     </Link>
@@ -229,6 +253,55 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      {/* ===== About Us ===== */}
+      <section className="max-w-7xl mx-auto px-6 lg:px-8 pb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-10 items-start">
+          <div className="lg:col-span-3">
+            <span className="badge-gold inline-block mb-4">About Us</span>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#1A1A1A] tracking-tight">
+              {aboutHeadline}
+            </h2>
+            <p className="mt-5 text-lg text-[#57534E] leading-relaxed">{aboutIntro}</p>
+            <p className="mt-4 text-[#78716C] leading-relaxed">{aboutStory}</p>
+            <Link href="/about" className="inline-flex items-center gap-2 mt-6 text-sm font-medium text-[#064E3B] hover:gap-3 transition-all duration-300">
+              More about us
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+              </svg>
+            </Link>
+          </div>
+
+          <div className="lg:col-span-2 card p-6 sm:p-8">
+            <h3 className="font-semibold text-[#1A1A1A] text-lg mb-5">Visit or reach us</h3>
+            <dl className="space-y-4 text-sm">
+              <div>
+                <dt className="text-[11px] text-[#A8A29E] uppercase tracking-wider font-medium">Address</dt>
+                <dd className="mt-1">
+                  <a href={mapsHref(contact.address)} target="_blank" rel="noopener noreferrer" className="text-[#44403C] hover:text-[#064E3B] transition-colors">
+                    {contact.address}
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[11px] text-[#A8A29E] uppercase tracking-wider font-medium">Phone</dt>
+                <dd className="mt-1">
+                  <a href={telHref(contact.phone)} className="text-[#44403C] hover:text-[#064E3B] transition-colors">{contact.phone}</a>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[11px] text-[#A8A29E] uppercase tracking-wider font-medium">Email</dt>
+                <dd className="mt-1 break-all">
+                  <a href={mailHref(contact.email)} className="text-[#44403C] hover:text-[#064E3B] transition-colors">{contact.email}</a>
+                </dd>
+              </div>
+            </dl>
+            <Link href="/contact" className="btn-primary w-full justify-center mt-6 !py-2.5 text-sm">
+              Contact Us
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* ===== CTA Section ===== */}
       <section className="relative overflow-hidden">
@@ -289,6 +362,17 @@ export default async function HomePage() {
             <p className="text-xs text-[#57534E]">
               &copy; 2026 ENGP Distribution
             </p>
+          </div>
+          <div className="mt-10 pt-8 border-t border-white/10 flex flex-col sm:flex-row flex-wrap justify-center items-center gap-x-8 gap-y-2 text-sm text-center">
+            <a href={mapsHref(contact.address)} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors duration-300">
+              {contact.address}
+            </a>
+            <a href={telHref(contact.phone)} className="hover:text-white transition-colors duration-300">
+              {contact.phone}
+            </a>
+            <a href={mailHref(contact.email)} className="hover:text-white transition-colors duration-300">
+              {contact.email}
+            </a>
           </div>
         </div>
       </footer>

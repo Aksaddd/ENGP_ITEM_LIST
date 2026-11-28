@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { withoutPrice } from "@/lib/hide-prices";
 
 export async function GET(
   _request: Request,
@@ -13,7 +14,9 @@ export async function GET(
     return NextResponse.json({ error: "Product not found" }, { status: 404 });
   }
 
-  return NextResponse.json(product);
+  const session = await auth();
+  const isAdmin = session?.user?.role === "admin";
+  return NextResponse.json(isAdmin ? product : withoutPrice(product));
 }
 
 export async function PATCH(
