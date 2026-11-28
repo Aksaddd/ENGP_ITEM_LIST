@@ -10,7 +10,6 @@ interface ProductCardProps {
   imageUrl?: string | null;
   batch: string;
   batchGrade: string;
-  price: number;
   unit: string;
   quantity: number;
   category?: string | null;
@@ -24,7 +23,6 @@ export function ProductCard({
   imageUrl,
   batch,
   batchGrade,
-  price,
   unit,
   quantity,
   category,
@@ -43,7 +41,6 @@ export function ProductCard({
       name,
       batch,
       batchGrade,
-      price,
       unit,
       imageUrl,
       maxQuantity: quantity,
@@ -131,14 +128,9 @@ export function ProductCard({
           </span>
         </div>
 
-        {/* Price + CTA */}
+        {/* Unit + CTA */}
         <div className="flex items-center justify-between mt-4 pt-4 border-t border-[#F5F5F4]">
-          <div>
-            <span className="text-2xl font-bold text-[#1A1A1A] tracking-tight">
-              ${price.toFixed(2)}
-            </span>
-            <span className="text-sm text-[#A8A29E] ml-1">{unit}</span>
-          </div>
+          <span className="text-sm text-[#78716C]">Sold {unit}</span>
 
           <button
             onClick={handleAdd}

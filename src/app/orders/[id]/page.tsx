@@ -11,7 +11,6 @@ interface Product {
   batch: string;
   batchGrade: string;
   imageUrl?: string | null;
-  price: number;
   unit: string;
   quantity: number;
 }
@@ -20,7 +19,6 @@ interface OrderItem {
   id: string;
   productId: string;
   quantity: number;
-  priceAtTime: number;
   product: Product;
 }
 
@@ -39,7 +37,6 @@ interface Order {
   id: string;
   orderNumber: string;
   status: string;
-  totalAmount: number;
   notes?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -275,13 +272,8 @@ export default function OrderDetailPage() {
                     <span className="text-sm text-[#78716C]">Qty: {item.quantity}</span>
                   )}
 
-                  <div className="text-right">
-                    <div className="font-bold text-[#1A1A1A] tracking-tight">
-                      ${(item.priceAtTime * item.quantity).toFixed(2)}
-                    </div>
-                    <div className="text-[11px] text-[#A8A29E]">
-                      ${item.priceAtTime.toFixed(2)} {item.product.unit}
-                    </div>
+                  <div className="text-right text-[11px] text-[#A8A29E] capitalize">
+                    {item.product.unit}
                   </div>
                 </div>
               );
@@ -289,9 +281,9 @@ export default function OrderDetailPage() {
           </div>
 
           <div className="px-6 py-4 border-t border-[#F5F5F4] flex justify-between items-center">
-            <span className="text-xs text-[#A8A29E] uppercase tracking-wider font-medium">Total</span>
+            <span className="text-xs text-[#A8A29E] uppercase tracking-wider font-medium">Total Quantity</span>
             <span className="text-2xl font-bold text-[#1A1A1A] tracking-tight">
-              ${order.totalAmount.toFixed(2)}
+              {order.items.reduce((sum, i) => sum + i.quantity, 0)}
             </span>
           </div>
         </div>

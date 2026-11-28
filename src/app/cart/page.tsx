@@ -7,7 +7,7 @@ import { useState } from "react";
 import Link from "next/link";
 
 export default function CartPage() {
-  const { items, updateQuantity, removeItem, clearCart, totalAmount } = useCart();
+  const { items, updateQuantity, removeItem, clearCart, totalItems } = useCart();
   const { data: session } = useSession();
   const router = useRouter();
   const [notes, setNotes] = useState("");
@@ -33,7 +33,6 @@ export default function CartPage() {
           items: items.map((item) => ({
             productId: item.productId,
             quantity: item.quantity,
-            priceAtTime: item.price,
           })),
           notes: notes || undefined,
         }),
@@ -109,8 +108,8 @@ export default function CartPage() {
                     <span className="w-1 h-1 rounded-full bg-[#D6D3D1]" />
                     <span>Grade {item.batchGrade}</span>
                   </div>
-                  <div className="text-sm text-[#78716C] mt-0.5">
-                    ${item.price.toFixed(2)} {item.unit}
+                  <div className="text-sm text-[#78716C] mt-0.5 capitalize">
+                    {item.unit}
                   </div>
                 </div>
 
@@ -137,9 +136,6 @@ export default function CartPage() {
                 </div>
 
                 <div className="text-right min-w-[80px]">
-                  <div className="font-bold text-[#1A1A1A] tracking-tight">
-                    ${(item.price * item.quantity).toFixed(2)}
-                  </div>
                   <button
                     onClick={() => removeItem(item.productId)}
                     className="text-xs text-[#A8A29E] hover:text-red-500 mt-1 transition-colors duration-300"
@@ -174,10 +170,10 @@ export default function CartPage() {
           <div className="flex items-center justify-between">
             <div>
               <div className="text-xs text-[#A8A29E] uppercase tracking-wider font-medium mb-1">
-                Order Total
+                Order Summary
               </div>
               <div className="text-3xl font-bold text-[#1A1A1A] tracking-tight">
-                ${totalAmount.toFixed(2)}
+                {totalItems} {totalItems === 1 ? "item" : "items"}
               </div>
             </div>
 

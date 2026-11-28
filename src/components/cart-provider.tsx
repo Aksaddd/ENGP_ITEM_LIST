@@ -7,7 +7,6 @@ export interface CartItem {
   name: string;
   batch: string;
   batchGrade: string;
-  price: number;
   unit: string;
   quantity: number;
   imageUrl?: string | null;
@@ -21,7 +20,6 @@ interface CartContextType {
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
   totalItems: number;
-  totalAmount: number;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -88,11 +86,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const totalItems = items.reduce((sum, i) => sum + i.quantity, 0);
-  const totalAmount = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
 
   return (
     <CartContext.Provider
-      value={{ items, addItem, removeItem, updateQuantity, clearCart, totalItems, totalAmount }}
+      value={{ items, addItem, removeItem, updateQuantity, clearCart, totalItems }}
     >
       {children}
     </CartContext.Provider>

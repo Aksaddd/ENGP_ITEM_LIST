@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { CONTACT, mailHref, mapsHref, telHref } from "@/lib/contact-info";
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -17,8 +18,9 @@ export default function ContactPage() {
 
   const headline = content.headline || "Contact Us";
   const subtitle = content.subtitle || "Have questions about ordering, pricing, or partnerships? We'd love to hear from you.";
-  const email = content.email || "info@engp.com";
-  const phone = content.phone || "(555) 123-4567";
+  const email = content.email || CONTACT.email;
+  const phone = content.phone || CONTACT.phone;
+  const address = content.address || CONTACT.address;
   const hoursLine1 = content.hoursLine1 || "Mon \u2013 Fri: 6am \u2013 5pm";
   const hoursLine2 = content.hoursLine2 || "Sat: 7am \u2013 12pm";
 
@@ -46,6 +48,22 @@ export default function ContactPage() {
           <div className="lg:col-span-2 space-y-6">
             <div className="card p-6 hover-glow">
               <div className="flex items-start gap-4">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-50 to-sky-100 flex items-center justify-center flex-shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-[#0284C7]">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /><path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="font-semibold text-[#1A1A1A] text-sm">Address</h3>
+                  <a href={mapsHref(address)} target="_blank" rel="noopener noreferrer" className="text-[#78716C] text-sm mt-1 block hover:text-[#064E3B] transition-colors">
+                    {address}
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className="card p-6 hover-glow">
+              <div className="flex items-start gap-4">
                 <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-50 to-emerald-100 flex items-center justify-center flex-shrink-0">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 text-[#059669]">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
@@ -53,7 +71,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-[#1A1A1A] text-sm">Email</h3>
-                  <p className="text-[#78716C] text-sm mt-1">{email}</p>
+                  <a href={mailHref(email)} className="text-[#78716C] text-sm mt-1 block break-all hover:text-[#064E3B] transition-colors">{email}</a>
                 </div>
               </div>
             </div>
@@ -67,7 +85,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-[#1A1A1A] text-sm">Phone</h3>
-                  <p className="text-[#78716C] text-sm mt-1">{phone}</p>
+                  <a href={telHref(phone)} className="text-[#78716C] text-sm mt-1 block hover:text-[#064E3B] transition-colors">{phone}</a>
                 </div>
               </div>
             </div>

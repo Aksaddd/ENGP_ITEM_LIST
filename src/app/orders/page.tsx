@@ -8,7 +8,6 @@ interface Order {
   id: string;
   orderNumber: string;
   status: string;
-  totalAmount: number;
   createdAt: string;
   _count: { items: number };
 }
@@ -89,7 +88,7 @@ export default function OrdersPage() {
                   <div className="text-right flex items-center gap-3">
                     <div>
                       <div className="text-xl font-bold text-[#1A1A1A] tracking-tight">
-                        ${order.totalAmount.toFixed(2)}
+                        {order._count.items} {order._count.items === 1 ? "item" : "items"}
                       </div>
                       {order.status === "pending" && (
                         <div className="text-[10px] text-[#059669] font-semibold uppercase tracking-wider mt-0.5">

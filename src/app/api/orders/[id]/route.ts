@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { orderWithoutPrices } from "@/lib/hide-prices";
 
 export async function GET(
   _request: Request,
@@ -33,7 +34,9 @@ export async function GET(
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  return NextResponse.json(order);
+  return NextResponse.json(
+    session.user.role === "admin" ? order : orderWithoutPrices(order)
+  );
 }
 
 export async function PATCH(
@@ -83,7 +86,9 @@ export async function PATCH(
       },
     });
 
-    return NextResponse.json(updated);
+    return NextResponse.json(
+    session.user.role === "admin" ? updated : orderWithoutPrices(updated)
+  );
   }
 
   // Item updates (customer - only if pending)
@@ -238,7 +243,9 @@ export async function PATCH(
       await prisma.auditLog.createMany({ data: auditEntries });
     }
 
-    return NextResponse.json(updated);
+    return NextResponse.json(
+    session.user.role === "admin" ? updated : orderWithoutPrices(updated)
+  );
   }
 
   // Notes update
@@ -263,7 +270,9 @@ export async function PATCH(
       include: { items: { include: { product: true } } },
     });
 
-    return NextResponse.json(updated);
+    return NextResponse.json(
+    session.user.role === "admin" ? updated : orderWithoutPrices(updated)
+  );
   }
 
   return NextResponse.json({ error: "No valid update provided" }, { status: 400 });
@@ -322,5 +331,7 @@ export async function DELETE(
     data: { status: "cancelled" },
   });
 
-  return NextResponse.json(updated);
+  return NextResponse.json(
+    session.user.role === "admin" ? updated : orderWithoutPrices(updated)
+  );
 }

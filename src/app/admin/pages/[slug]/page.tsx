@@ -51,8 +51,9 @@ const PAGE_CONFIGS: Record<string, { title: string; fields: PageField[] }> = {
     fields: [
       { key: "headline", label: "Headline", type: "text", placeholder: "Contact Us" },
       { key: "subtitle", label: "Subtitle", type: "textarea", placeholder: "A short description..." },
-      { key: "email", label: "Email Address", type: "text", placeholder: "info@engp.com" },
-      { key: "phone", label: "Phone Number", type: "text", placeholder: "(555) 123-4567" },
+      { key: "address", label: "Address", type: "text", placeholder: "195 Lombardy St, Brooklyn, NY 11222" },
+      { key: "email", label: "Email Address", type: "text", placeholder: "Newgen888@aol.com" },
+      { key: "phone", label: "Phone Number", type: "text", placeholder: "(718) 222-8739" },
       { key: "hoursLine1", label: "Hours Line 1", type: "text", placeholder: "Mon – Fri: 6am – 5pm" },
       { key: "hoursLine2", label: "Hours Line 2", type: "text", placeholder: "Sat: 7am – 12pm" },
     ],

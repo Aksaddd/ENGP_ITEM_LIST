@@ -140,7 +140,6 @@ export default async function CatalogPage({
                   imageUrl={product.imageUrl}
                   batch={product.batch}
                   batchGrade={product.batchGrade}
-                  price={product.price}
                   unit={product.unit}
                   quantity={product.quantity}
                   category={product.category}
